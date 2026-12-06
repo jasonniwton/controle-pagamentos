@@ -69,7 +69,22 @@ main{max-width:1150px;margin:0 auto;padding:16px}
 .chist{font-size:11px;opacity:.75;display:flex;flex-direction:column;gap:1px;max-height:44px;overflow:hidden}
 .chist div{display:flex;justify-content:space-between;gap:6px;cursor:pointer}
 .chist div:hover{opacity:1;color:#f0c45c}
-@media(max-width:900px){.topo{grid-template-columns:1fr 1fr}.calcu{grid-column:1 / -1;grid-row:4}.ksaldo{grid-row:3;flex-wrap:wrap;gap:4px 14px}.ksaldo>.sub{margin-left:0;text-align:left;flex-basis:100%}.k .val{font-size:18px}.k{padding:10px 12px}.calcu .ckeys button{padding:9px 0}}
+.topo{gap:8px}
+.k{padding:8px 14px;gap:1px}
+.k .val{font-size:19px}
+.k .lbl{font-size:10.5px}
+#kEntSub{font-size:11.5px;line-height:1.35}
+.pbar{height:6px;margin:3px 0 1px}
+.ksaldo{padding:6px 14px;gap:24px}
+.ksaldo .val{font-size:21px}
+.calcu{padding:7px 8px;gap:5px}
+.cdisp{padding:3px 8px;display:flex;align-items:baseline;gap:8px}
+.cexp{flex:1;text-align:left}
+.cres{font-size:18px}
+.ckeys{gap:4px}
+.ckeys button{padding:3px 0;font-size:13px;border-radius:6px}
+.chist{max-height:15px}
+@media(max-width:900px){.topo{grid-template-columns:1fr 1fr}.calcu{grid-column:1 / -1;grid-row:4}.ksaldo{grid-row:3;flex-wrap:wrap;gap:4px 14px}.ksaldo>.sub{margin-left:0;text-align:left;flex-basis:100%}.k .val{font-size:18px}.k{padding:10px 12px}.calcu .ckeys button{padding:7px 0}}
 .vers{flex:1;margin:0 18px;max-width:520px;text-align:center;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.88)}
 .vers blockquote{margin:0;font-style:italic}
 .vers figcaption{margin-top:3px;font-size:11.5px;font-weight:600;color:#f0c45c;letter-spacing:.02em}
@@ -425,7 +440,7 @@ try{const u=localStorage.getItem('ultimoUsuario');if(u){$('#lEmail').value=u;mar
   function mostra(){
     $('#cExp').textContent=exp?vis(exp):'\u00a0';
     const v=avalia(exp);$('#cRes').textContent=exp?(v===null?'—':fmt(v)):(ultimo===null?'0':fmt(ultimo));
-    $('#cHist').innerHTML=hist.slice(-2).reverse().map(h=>`<div data-v="${h.v}"><span>${esc(vis(h.e))}</span><b>${fmt(h.v)}</b></div>`).join('');
+    $('#cHist').innerHTML=hist.slice(-1).map(h=>`<div data-v="${h.v}"><span>${esc(vis(h.e))}</span><b>${fmt(h.v)}</b></div>`).join('');
   }
   function tecla(k){
     if(k==='C'){exp='';ultimo=null;}
