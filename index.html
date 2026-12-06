@@ -31,27 +31,27 @@ main{max-width:1150px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .card .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .card .val{font-size:20px;font-weight:700;margin-top:5px;font-variant-numeric:tabular-nums}
-#kEntSub{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:1px 8px;font-variant-numeric:tabular-nums}
+#kEntSub{max-width:280px;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:1px 8px;font-variant-numeric:tabular-nums}
 #kEntSub span:nth-child(even){text-align:right}
 .card .sub{font-size:11px;color:var(--muted);margin-top:3px}
 .pos{color:var(--green)}
-.topo{display:grid;grid-template-columns:1fr 250px;gap:12px;margin-bottom:14px;align-items:stretch}
+.topo{display:grid;grid-template-columns:1fr 1fr 260px;grid-template-rows:auto auto auto;gap:10px;margin-bottom:14px}
 .topo>*{min-width:0}
-.resumo{background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:1fr 1.15fr 1fr}
-.rcol{padding:14px 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
-.rcol:first-child{border-left:0}
-.rcol .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;justify-content:space-between}
-.rcol .cnt{font-weight:500;text-transform:none;letter-spacing:0}
-.rcol .val{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
-.rcol .sub{font-size:12px;color:var(--muted)}
-.pbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#eef0f3;gap:2px;margin-bottom:6px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:3px}
+.k1{grid-column:1;grid-row:1}.k2{grid-column:2;grid-row:1}.k3{grid-column:1;grid-row:2}.k4{grid-column:2;grid-row:2}
+.calcu{grid-column:3;grid-row:1 / span 2}
+.ksaldo{grid-column:1 / -1;grid-row:3;flex-direction:row;align-items:center;gap:24px;background:#f8faf9}
+.ksaldo .val{margin:0;font-size:26px}
+.ksaldo>.sub{margin-left:auto;text-align:right}
+.k .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.k .cnt{font-weight:500;text-transform:none;letter-spacing:0;white-space:nowrap}
+.k .val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.k .sub{font-size:12px;color:var(--muted)}
+.pbar{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#eef0f3;gap:2px;margin:4px 0 2px}
 .pbar i{display:block;height:100%}
 #kBarPago{background:var(--green)}#kBarApagar{background:#e0a13a}
-.rl{display:flex;justify-content:space-between;font-size:12.5px;font-variant-numeric:tabular-nums}
-.rl small{color:var(--muted)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .dp{background:var(--green)}.da{background:#e0a13a}
-.rsaldo{background:#f8faf9;border-radius:0 12px 12px 0}
 .calcu{background:var(--navy);border-radius:12px;padding:10px;color:#fff;text-align:left;font-size:14px;outline:none;display:flex;flex-direction:column;gap:8px}
 .calcu:focus-within,.calcu:focus{box-shadow:0 0 0 2px #f0c45c}
 .ch{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;opacity:.85}
@@ -69,7 +69,7 @@ main{max-width:1150px;margin:0 auto;padding:16px}
 .chist{font-size:11px;opacity:.75;display:flex;flex-direction:column;gap:1px;max-height:44px;overflow:hidden}
 .chist div{display:flex;justify-content:space-between;gap:6px;cursor:pointer}
 .chist div:hover{opacity:1;color:#f0c45c}
-@media(max-width:900px){.topo{grid-template-columns:1fr}.rcol .val{font-size:20px}.rcol{padding:12px 14px}.calcu .ckeys button{padding:9px 0}.resumo{grid-template-columns:1fr 1fr}.rsaldo{grid-column:span 2;border-left:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}.rcol:nth-child(2){border-left:1px solid var(--line)}}
+@media(max-width:900px){.topo{grid-template-columns:1fr 1fr}.calcu{grid-column:1 / -1;grid-row:4}.ksaldo{grid-row:3;flex-wrap:wrap;gap:4px 14px}.ksaldo>.sub{margin-left:0;text-align:left;flex-basis:100%}.k .val{font-size:18px}.k{padding:10px 12px}.calcu .ckeys button{padding:9px 0}}
 .vers{flex:1;margin:0 18px;max-width:520px;text-align:center;font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.88)}
 .vers blockquote{margin:0;font-style:italic}
 .vers figcaption{margin-top:3px;font-size:11.5px;font-weight:600;color:#f0c45c;letter-spacing:.02em}
@@ -207,23 +207,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
   <!-- VISÃO DO MÊS -->
   <div id="vMes">
     <div class="topo">
-      <section class="resumo">
-        <div class="rcol">
-          <div class="lbl">Entradas</div><div class="val pos" id="kEnt">—</div>
-          <div class="sub" id="kEntSub"></div>
-        </div>
-        <div class="rcol">
-          <div class="lbl">Despesas <span class="cnt" id="kDespSub"></span></div><div class="val" id="kDesp">—</div>
-          <div class="pbar" title="Pago × A pagar"><i id="kBarPago"></i><i id="kBarApagar"></i></div>
-          <div class="rl"><span><i class="dot dp"></i>Pago</span><b class="pos" id="kPago">—</b></div>
-          <div class="rl"><span><i class="dot da"></i>A pagar <small id="kAPagarSub"></small></span><b class="amb" id="kAPagar">—</b></div>
-        </div>
-        <div class="rcol rsaldo">
-          <div class="lbl">Saldo do mês</div><div class="val" id="kSaldo">—</div>
-          <div class="sub" id="kSaldoSub"></div>
-          <div class="sub" id="kUso"></div>
-        </div>
-      </section>
+      <div class="k k1"><div class="lbl">Entradas total</div><div class="val pos" id="kEnt">—</div><div class="sub" id="kEntSub"></div></div>
+      <div class="k k2"><div class="lbl">Despesas totais <span class="cnt" id="kDespSub"></span></div><div class="val" id="kDesp">—</div>
+        <div class="pbar" title="Pago × A pagar"><i id="kBarPago"></i><i id="kBarApagar"></i></div><div class="sub" id="kUso"></div></div>
+      <div class="k k3"><div class="lbl"><span><i class="dot dp"></i>Pago</span></div><div class="val pos" id="kPago">—</div><div class="sub" id="kPagoSub"></div></div>
+      <div class="k k4"><div class="lbl"><span><i class="dot da"></i>A pagar</span></div><div class="val amb" id="kAPagar">—</div><div class="sub" id="kAPagarSub"></div></div>
       <aside class="calcu" id="calc" tabindex="0" aria-label="Calculadora rápida">
         <div class="ch"><span>Calculadora</span><button class="cbt" id="cCopy" title="Copiar resultado">Copiar</button></div>
         <div class="cdisp"><div class="cexp" id="cExp">&nbsp;</div><div class="cres" id="cRes">0</div></div>
@@ -236,6 +224,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
         </div>
         <div class="chist" id="cHist"></div>
       </aside>
+      <div class="k ksaldo"><div><div class="lbl">Saldo do mês</div><div class="sub">Entradas − pago</div></div><div class="val" id="kSaldo">—</div><div class="sub" id="kSaldoSub"></div></div>
     </div>
 
     <div id="vazio" class="panel hide" style="text-align:center;padding:30px">
@@ -533,7 +522,8 @@ function render(){
   const pp=r.total?r.pago/r.total*100:0;$('#kBarPago').style.width=pp+'%';$('#kBarApagar').style.width=(r.total?100-pp:0)+'%';$('#kBarApagar').style.display=r.apagar>0.004?'':'none';
   $('#kUso').innerHTML=r.ent?`Despesas usam <b>${Math.round(r.total/r.ent*100)}%</b> das entradas`:'';
   $('#kPago').textContent=brl(r.pago);$('#kAPagar').textContent=brl(r.apagar);
-  {const n=r.desp.filter(x=>x.status!=='pago').length;$('#kAPagarSub').textContent=n?`(${n} ${n===1?'conta':'contas'})`:'';}
+  {const np=r.desp.filter(x=>x.status==='pago').length;$('#kPagoSub').textContent=r.desp.length?`${np} de ${r.desp.length} contas`:'';}
+  {const n=r.desp.filter(x=>x.status!=='pago').length;$('#kAPagarSub').textContent=n?`${n} ${n===1?'conta pendente':'contas pendentes'}`:'Tudo pago ✔';}
   setVal('#kSaldo',r.saldo,r.saldo>=0?'pos':'neg');$('#kSaldoSub').innerHTML=`Previsto após pagar tudo: <b>${brl(r.previsto)}</b>`;
   renderAnaliseMes(d?r:null);
   if(!d) return;
