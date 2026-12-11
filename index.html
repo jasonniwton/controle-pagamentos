@@ -331,7 +331,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
         <button type="button" data-email="jason.niwton@gmail.com"><span class="av avj">J</span><span class="nm"><b>Jason</b><small>Engenheiro civil</small></span></button>
         <button type="button" data-email="davidgomesdasilva6@gmail.com"><span class="av avd">D</span><span class="nm"><b>David</b><small>Motorista</small></span></button>
       </div></div>
-    <div class="f"><label>E-mail</label><input type="email" id="lEmail" required autocomplete="username"></div>
+    <input type="hidden" id="lEmail" autocomplete="username">
     <div class="f"><label>Senha</label><input type="password" id="lSenha" required autocomplete="current-password"></div>
     <button class="btn pri" style="width:100%;margin-top:4px" id="lBtn">Entrar</button>
     <div id="loginErro"></div>
@@ -421,7 +421,6 @@ document.querySelectorAll('.usrs button').forEach(b=>b.onclick=()=>{
   $('#lEmail').value=b.dataset.email;marcaUsuario(b.dataset.email);
   try{localStorage.setItem('ultimoUsuario',b.dataset.email);}catch{}
   $('#lSenha').focus();});
-$('#lEmail').addEventListener('input',e=>marcaUsuario(e.target.value.trim().toLowerCase()));
 try{const u=localStorage.getItem('ultimoUsuario');if(u){$('#lEmail').value=u;marcaUsuario(u);}}catch{}
 // ===== calculadora rápida (não salva nada) =====
 (function(){
@@ -866,9 +865,10 @@ render();
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')saiu();});
   $('#fLogin').onsubmit=async e=>{
     e.preventDefault();$('#loginErro').textContent='';$('#lBtn').disabled=true;
+    if(!$('#lEmail').value){$('#loginErro').textContent='Escolha quem está entrando: Jason ou David.';$('#lBtn').disabled=false;return;}
     const {data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
     $('#lBtn').disabled=false;
-    if(error){$('#loginErro').textContent='E-mail ou senha incorretos.';return;}
+    if(error){$('#loginErro').textContent='Senha incorreta.';return;}
     try{localStorage.setItem('ultimoUsuario',$('#lEmail').value.trim().toLowerCase());}catch{}
     $('#lSenha').value='';
     entrou(data.session);
