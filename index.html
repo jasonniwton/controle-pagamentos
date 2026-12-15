@@ -167,6 +167,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
 .usrs button{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;text-align:left}
 .usrs button:hover{border-color:#b9c2cf}
 .usrs button.on{border-color:var(--navy);background:#eef2f7;box-shadow:0 0 0 1px var(--navy) inset}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 #loginErro{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
 .sair{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px;margin-left:8px}
 .etot{font-size:18px;color:var(--green);font-variant-numeric:tabular-nums}
@@ -335,6 +336,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
     <div class="f"><label>Senha</label><input type="password" id="lSenha" required autocomplete="current-password"></div>
     <button class="btn pri" style="width:100%;margin-top:4px" id="lBtn">Entrar</button>
     <div id="loginErro"></div>
+    <button type="button" class="linkbtn" id="lEsqueci">Esqueci minha senha</button>
+  </form>
+  <form id="fNova" class="hide">
+    <p class="help" style="margin:0 0 10px">Crie uma senha nova para <b id="nQuem"></b>.</p>
+    <div class="f"><label>Nova senha (mínimo 6 caracteres)</label><input type="password" id="nSenha1" autocomplete="new-password" required minlength="6"></div>
+    <div class="f"><label>Repita a nova senha</label><input type="password" id="nSenha2" autocomplete="new-password" required minlength="6"></div>
+    <button class="btn pri" style="width:100%;margin-top:4px" id="nBtn">Salvar nova senha</button>
+    <div id="nErro" style="color:var(--red);font-size:13px;min-height:18px;margin-top:8px"></div>
   </form>
 </div></div>
 <div id="toast"></div>
@@ -853,6 +862,7 @@ render();
   if(!window.supabase||!cfg.SUPABASE_URL||cfg.SUPABASE_URL.includes('COLE_AQUI')){
     $('#status').textContent='⚠ Configure o arquivo config.js com o endereço e a chave do Supabase.';return;}
   // sessão guardada só nesta aba: ao fechar a aba, é preciso digitar a senha de novo
+  const recuperando=/type=recovery/.test(location.hash);
   let armazem;try{sessionStorage.setItem('_t','1');sessionStorage.removeItem('_t');armazem=window.sessionStorage;}catch{armazem=undefined;}
   try{Object.keys(localStorage).filter(k=>k.startsWith('sb-')&&k.endsWith('-auth-token')).forEach(k=>localStorage.removeItem(k));}catch{}
   // só mantém o login quando a página é apenas recarregada (F5); ao abrir o site de novo
@@ -861,14 +871,53 @@ render();
     if(tipo!=='reload'&&armazem)Object.keys(armazem).filter(k=>k.startsWith('sb-')).forEach(k=>armazem.removeItem(k));}catch{}
   sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{storage:armazem,persistSession:!!armazem,autoRefreshToken:true}});
   const {data:{session}}=await sb.auth.getSession();
-  if(session) entrou(session); else saiu();
-  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')saiu();});
+  if(recuperando&&session) mostrarNovaSenha(session); else if(session) entrou(session); else saiu();
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')saiu();if(ev==='PASSWORD_RECOVERY')mostrarNovaSenha(ses);});
+  function mostrarNovaSenha(ses){
+    logado=false;$('#login').classList.remove('hide');$('#fLogin').classList.add('hide');$('#fNova').classList.remove('hide');
+    $('#nQuem').textContent=meuNomeDe(ses?.user?.email);setTimeout(()=>$('#nSenha1').focus(),50);
+  }
+  function meuNomeDe(email){return NOMES[(email||'').toLowerCase()]||email||'';}
+  $('#fNova').onsubmit=async e=>{
+    e.preventDefault();$('#nErro').textContent='';
+    const a=$('#nSenha1').value,b=$('#nSenha2').value;
+    if(a.length<6){$('#nErro').textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+    if(a!==b){$('#nErro').textContent='As duas senhas não são iguais.';return;}
+    $('#nBtn').disabled=true;
+    const {data,error}=await sb.auth.updateUser({password:a});
+    $('#nBtn').disabled=false;
+    if(error){$('#nErro').textContent=traduzErro(error);return;}
+    history.replaceState(null,'',location.pathname);
+    $('#fNova').classList.add('hide');$('#fLogin').classList.remove('hide');$('#nSenha1').value=$('#nSenha2').value='';
+    toast('Senha nova salva!');
+    const {data:{session:s2}}=await sb.auth.getSession();if(s2)entrou(s2);
+  };
+  function traduzErro(error){
+    const c=error?.code||'',m=(error?.message||'').toLowerCase();
+    if(c==='invalid_credentials'||m.includes('invalid login'))return 'Senha incorreta.';
+    if(c==='email_not_confirmed'||m.includes('not confirmed'))return 'Este usuário ainda não foi confirmado. Confirme no painel do Supabase (Authentication → Users).';
+    if(c==='over_request_rate_limit'||c==='over_email_send_rate_limit'||error?.status===429)return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.';
+    if(c==='same_password')return 'A nova senha precisa ser diferente da anterior.';
+    if(c==='weak_password')return 'Senha muito fraca. Use pelo menos 6 caracteres.';
+    if(m.includes('fetch')||m.includes('network'))return 'Sem conexão com o servidor. Verifique a internet.';
+    return 'Não foi possível entrar ('+(c||error?.message||'erro')+').';
+  }
+  $('#lEsqueci').onclick=async()=>{
+    const email=$('#lEmail').value;
+    if(!email){$('#loginErro').textContent='Clique primeiro no seu nome (Jason ou David).';return;}
+    $('#lEsqueci').disabled=true;
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    $('#lEsqueci').disabled=false;
+    $('#loginErro').style.color=error?'':'var(--green)';
+    $('#loginErro').textContent=error?traduzErro(error):`Enviamos um link para o e-mail de ${meuNomeDe(email)}. Abra o e-mail e clique no link para criar a senha nova.`;
+    if(!error)setTimeout(()=>{$('#loginErro').style.color='';},15000);
+  };
   $('#fLogin').onsubmit=async e=>{
     e.preventDefault();$('#loginErro').textContent='';$('#lBtn').disabled=true;
     if(!$('#lEmail').value){$('#loginErro').textContent='Escolha quem está entrando: Jason ou David.';$('#lBtn').disabled=false;return;}
     const {data,error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
     $('#lBtn').disabled=false;
-    if(error){$('#loginErro').textContent='Senha incorreta.';return;}
+    if(error){$('#loginErro').style.color='';$('#loginErro').textContent=traduzErro(error);return;}
     try{localStorage.setItem('ultimoUsuario',$('#lEmail').value.trim().toLowerCase());}catch{}
     $('#lSenha').value='';
     entrou(data.session);
