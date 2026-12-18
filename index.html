@@ -168,14 +168,15 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
 .usrs button:hover{border-color:#b9c2cf}
 .usrs button.on{border-color:var(--navy);background:#eef2f7;box-shadow:0 0 0 1px var(--navy) inset}
 .linkbtn{background:none;border:0;padding:4px 0;color:var(--blue);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
-#festa{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 30%,#1c3d66 0%,#0b1a2e 70%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .6s}
+#festa{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 35%,#a3121f 0%,#5e0712 45%,#24030a 100%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .6s}
 #festa.sai{opacity:0}
 #fogos{position:absolute;inset:0;width:100%;height:100%}
 .festa-msg{position:relative;text-align:center;color:#fff;padding:20px;max-width:560px;animation:festaIn 1.2s ease-out both .4s}
-.festa-t1{font-size:clamp(40px,9vw,76px);font-weight:700;color:#f6d36b;text-shadow:0 0 18px rgba(246,211,107,.75),0 0 42px rgba(255,120,80,.45);letter-spacing:.01em}
+.festa-t1{font-size:clamp(40px,9vw,76px);font-weight:700;color:#ffd98a;text-shadow:0 0 18px rgba(255,217,138,.8),0 0 46px rgba(255,60,60,.6);letter-spacing:.01em}
+.festa-t1b{font-size:clamp(24px,5.4vw,42px);font-weight:700;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.5),0 0 30px rgba(255,80,80,.55);margin-top:2px}
 .festa-t2{font-size:clamp(18px,4vw,26px);font-weight:600;margin-top:6px;opacity:.95}
 .festa-t3{font-size:clamp(14px,3.4vw,17px);line-height:1.5;margin-top:14px;opacity:.85}
-.festa-btn{margin-top:22px;background:#f6d36b;color:#14324f;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 20px rgba(246,211,107,.4)}
+.festa-btn{margin-top:22px;background:#ffd98a;color:#7a0a16;border:0;border-radius:999px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 20px rgba(246,211,107,.4)}
 @keyframes festaIn{from{opacity:0;transform:scale(.85) translateY(12px)}to{opacity:1;transform:none}}
 #loginErro{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
 .sair{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12px;margin-left:8px}
@@ -358,9 +359,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f8f9fb}
 <div id="festa" class="hide" aria-live="polite">
   <canvas id="fogos"></canvas>
   <div class="festa-msg">
-    <div class="festa-t1" id="festaT1">Feliz Natal!</div>
+    <div class="festa-t1" id="festaT1">Feliz Natal</div>
+    <div class="festa-t1b">e Próspero Ano Novo!</div>
     <div class="festa-t2">Jason &amp; David</div>
-    <div class="festa-t3" id="festaT3">Que o nascimento de Jesus renove a paz, o amor e a prosperidade no nosso lar. 🎄</div>
+    <div class="festa-t3" id="festaT3"></div>
     <button class="festa-btn" id="festaOk">Abrir o painel</button>
   </div>
 </div>
@@ -862,23 +864,29 @@ function tempoReal(){
     render();
   }).subscribe();
 }
-// ===== mensagem de fim de ano com fogos (1º dez a 6 jan, uma vez por aba) =====
+// ===== Feliz Natal e Próspero Ano Novo com fogos (1º dez a 6 jan, uma vez por aba) =====
 function festaFimDeAno(){
   const h=new Date(),m=h.getMonth()+1,d=h.getDate();
   const natal=m===12&&d<=26, anoNovo=(m===12&&d>=27)||(m===1&&d<=6);
   if(!natal&&!anoNovo)return;
   try{if(sessionStorage.getItem('festaVista'))return;sessionStorage.setItem('festaVista','1');}catch{}
-  if(anoNovo){const a=m===12?h.getFullYear()+1:h.getFullYear();
-    $('#festaT1').textContent=`Feliz ${a}!`;$('#festaT3').textContent='Que o novo ano venha com saúde, paz e muitas bênçãos para o nosso lar. ✨';}
+  const proxAno=m===12?h.getFullYear()+1:h.getFullYear();
+  $('#festaT3').textContent=`Que o nascimento de Jesus renove a paz, o amor e a prosperidade no nosso lar, e que ${proxAno} venha cheio de saúde e bênçãos. 🎄✨`;
   const el=$('#festa'),cv=$('#fogos'),cx=cv.getContext('2d');
   el.classList.remove('hide','sai');
   let W,H,dpr=Math.min(window.devicePixelRatio||1,2);
   const ajusta=()=>{W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);};ajusta();
   window.addEventListener('resize',ajusta);
-  const cores=['#f6d36b','#ff5a5a','#4fd18b','#6fb6ff','#ffffff','#ff9f43','#e66bff'];
+  const cores=['#ff3b3b','#ff6b6b','#ff1f4b','#ffd98a','#ffffff','#ff8c5a','#ffb3b3'];
   const foguetes=[],faiscas=[];let t0=performance.now(),ultimo=0,vivo=true;
   const reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function lanca(){foguetes.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*.0105+Math.random()*H*.004),alvo:H*(.12+Math.random()*.33),cor:cores[Math.random()*cores.length|0]});}
+  let lado=0;
+  function lanca(){
+    // explode nas laterais (computador) ou acima do texto (celular), sem cobrir a mensagem
+    let x,alvo;
+    if(W>700){lado^=1;x=W*(lado?.06+Math.random()*.24:.70+Math.random()*.24);alvo=H*(.12+Math.random()*.45);}
+    else{x=W*(.12+Math.random()*.76);alvo=H*(.08+Math.random()*.2);}
+    foguetes.push({x,y:H,vy:-(H*.0105+Math.random()*H*.004),alvo,cor:cores[Math.random()*cores.length|0]});}
   function explode(f){const n=70+Math.random()*50|0,forca=2+Math.random()*2.6;
     for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=forca*(.55+Math.random()*.45);
       faiscas.push({x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vida:1,dec:.009+Math.random()*.008,cor:Math.random()<.2?'#ffffff':f.cor});}}
@@ -894,7 +902,7 @@ function festaFimDeAno(){
       if(p.vida<=0){faiscas.splice(i,1);continue;}
       cx.globalAlpha=p.vida;cx.fillStyle=p.cor;cx.beginPath();cx.arc(p.x,p.y,1.7,0,6.283);cx.fill();}
     cx.globalAlpha=1;
-    if(t-t0>9500&&!faiscas.length&&!foguetes.length){fecha();return;}
+    if((t-t0>9500&&!faiscas.length&&!foguetes.length)||t-t0>11000){fecha();return;}
     requestAnimationFrame(quadro);
   }
   function fecha(){if(!vivo)return;vivo=false;el.classList.add('sai');setTimeout(()=>{el.classList.add('hide');cx.clearRect(0,0,W,H);window.removeEventListener('resize',ajusta);},600);}
