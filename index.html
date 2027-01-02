@@ -356,7 +356,7 @@ const brl=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const pad=n=>String(n).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const CATS=['Cartão de crédito','Telefone','Energia','Água','Internet','Aluguel','Veículo','INSS','Impostos','Educação','Saúde','Mercado','Outros'];
+const CATS=['Cartão de crédito','Telefone','Energia','Água','Internet','Aluguel','Veículo','INSS','Impostos','Educação','Saúde','Mercado','Investimentos','Outros'];
 const RESPS=['Jason','David','Casal'];
 const hojeISO=(()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());})();
 const brDate=s=>s?s.split('-').reverse().join('/'):'';
@@ -370,7 +370,7 @@ function calc(expr){
   if(!/^[0-9+\-*/().]+$/.test(s)) return NaN;
   try{const v=Function('"use strict";return ('+s+')')();return isFinite(v)?Math.round(v*100)/100:NaN;}catch{return NaN;}
 }
-function inferCat(n){n=n.toUpperCase();for(const[k,v]of[['CART','Cartão de crédito'],['CLARO','Telefone'],['VIVO','Telefone'],['TIM ','Telefone'],['CEMIG','Energia'],['COPASA','Água'],['SAAE','Água'],['INTERNET','Internet'],['ALUGUEL','Aluguel'],['CRETA','Veículo'],['ONIX','Veículo'],['IPVA','Veículo'],['INSS','INSS'],['GPS','INSS'],['IPTU','Impostos'],['INGL','Educação'],['CURSO','Educação'],['FARM','Saúde'],['PLANO DE SA','Saúde'],['MERCADO','Mercado']])if(n.includes(k))return v;return 'Outros';}
+function inferCat(n){n=n.toUpperCase();for(const[k,v]of[['INVEST','Investimentos'],['POUPAN','Investimentos'],['TESOURO','Investimentos'],['CDB','Investimentos'],['PREVID','Investimentos'],['CART','Cartão de crédito'],['CLARO','Telefone'],['VIVO','Telefone'],['TIM ','Telefone'],['CEMIG','Energia'],['COPASA','Água'],['SAAE','Água'],['INTERNET','Internet'],['ALUGUEL','Aluguel'],['CRETA','Veículo'],['ONIX','Veículo'],['IPVA','Veículo'],['INSS','INSS'],['GPS','INSS'],['IPTU','Impostos'],['INGL','Educação'],['CURSO','Educação'],['FARM','Saúde'],['PLANO DE SA','Saúde'],['MERCADO','Mercado']])if(n.includes(k))return v;return 'Outros';}
 function inferResp(n){n=n.toUpperCase();return n.includes('JASON')?'Jason':n.includes('DAVID')?'David':'Casal';}
 
 // ===== quem editou =====
@@ -661,8 +661,9 @@ const DICAS={
  'Educação':'É investimento: mantenha, mas procure pagamento anual com desconto ou bolsas.',
  'Saúde':'Compare preços de remédios entre farmácias e verifique genéricos.',
  'Mercado':'Faça lista de compras, compare preços e prefira compras do mês em atacarejo.',
+ 'Investimentos':'Dinheiro guardado para o futuro: não é gasto a cortar.',
  'Outros':'Classifique essas contas em um tipo específico para ver melhor onde o dinheiro está indo.'};
-const ESSENCIAL=new Set(['INSS']);
+const ESSENCIAL=new Set(['INSS','Investimentos']);
 function porCat(r){const g={};(r?r.desp:[]).forEach(x=>{const k=x.cat||'Outros';g[k]=(g[k]||0)+x.v;});return g;}
 function mesAnterior(a,m){m--;if(m<1){m=12;a--;}return [a,m];}
 function renderAnaliseMes(r){
@@ -729,7 +730,7 @@ function dicasAno(L){
     return Math.abs(p)<5?'<span class="eq">estável</span>':p>0?`<span class="up">▲ ${p}% nos últimos ${n} meses</span>`:`<span class="down">▼ ${-p}% nos últimos ${n} meses</span>`;};
   let h=`<p class="resumo-geral">Em ${ano}, as despesas somaram <b>${brl(tDesp)}</b>, e nos meses com entradas lançadas elas equivalem a <b>${tEnt?Math.round(tDespC/tEnt*100):0}%</b> das entradas. `+
     (neg?`<b class="neg">${neg} de ${comEnt.length} meses</b> fecharam com despesas maiores que as entradas.`:`Todos os ${comEnt.length} meses fecharam com sobra.`)+
-    ` Os três tipos de conta que mais pesam (fora INSS) estão abaixo, com o que dá para fazer em cada um:</p><div class="dk">`;
+    ` Os três tipos de conta que mais pesam (fora INSS e investimentos) estão abaixo, com o que dá para fazer em cada um:</p><div class="dk">`;
   h+=tops.map(([k,v],i)=>{const media=v/meses, eco=media*0.1;
     return `<div><h3><span>${i+1}. ${esc(k)}</span></h3><div class="meta">${brl(v)} no ano · ${tDesp?Math.round(v/tDesp*100):0}% das despesas · média ${brl(media)}/mês ${tendencia(k)?'<br>'+tendencia(k):''}</div>
       <p>${DICAS[k]||''}</p><div class="eco">Cortando 10% → economia de <b>${brl(eco)}/mês</b> (${brl(eco*12)}/ano)</div></div>`;}).join('');
